@@ -69,7 +69,7 @@ export default function Orders() {
               </thead>
               <tbody>
                 {orders.map((order) => (
-                  <tr key={order._id} style={{ background: selectedOrder?._id === order._id ? 'rgba(99, 102, 241, 0.05)' : '' }}>
+                  <tr key={order._id} style={{ background: selectedOrder?._id === order._id ? 'rgba(40, 116, 240, 0.05)' : '' }}>
                     <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{order._id}</td>
                     <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                     <td>${order.totalPrice.toFixed(2)}</td>

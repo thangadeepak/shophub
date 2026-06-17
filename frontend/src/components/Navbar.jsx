@@ -11,7 +11,7 @@ export default function Navbar({ currentTab, setCurrentTab }) {
     <nav className="glass-nav">
       <div className="navbar">
         <a href="#" className="logo" onClick={(e) => { e.preventDefault(); setCurrentTab('home'); }}>
-          ShopHub
+          Shop<span>Hub</span>
         </a>
         <ul className="nav-links">
           <li>
@@ -61,6 +61,16 @@ export default function Navbar({ currentTab, setCurrentTab }) {
                     onClick={() => setCurrentTab('admin')}
                   >
                     <LayoutDashboard size={18} /> Admin
+                  </span>
+                </li>
+              )}
+              {user.isVendor && (
+                <li>
+                  <span
+                    className={`nav-link ${currentTab === 'vendor' ? 'active' : ''}`}
+                    onClick={() => setCurrentTab('vendor')}
+                  >
+                    <ShoppingBag size={18} /> Vendor Panel
                   </span>
                 </li>
               )}

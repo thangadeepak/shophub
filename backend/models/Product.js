@@ -28,6 +28,23 @@ const productSchema = new mongoose.Schema(
       required: true,
       default: 0,
     },
+    discountPrice: {
+      type: Number,
+      default: 0,
+    },
+    brand: {
+      type: String,
+      default: '',
+    },
+    sku: {
+      type: String,
+      default: '',
+    },
+    status: {
+      type: String,
+      required: true,
+      default: 'Active', // Active, Draft, Out of Stock
+    },
     countInStock: {
       type: Number,
       required: true,

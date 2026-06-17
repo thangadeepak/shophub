@@ -10,11 +10,12 @@ import Wishlist from './pages/Wishlist';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import Admin from './pages/Admin';
+import Vendor from './pages/Vendor';
+
 
 function AppContent() {
-  const [currentTab, setCurrentTab] = useState('home');
   const [selectedProductId, setSelectedProductId] = useState(null);
-  const { toast } = useContext(AppContext);
+  const { toast, currentTab, setCurrentTab } = useContext(AppContext);
 
   const renderContent = () => {
     switch (currentTab) {
@@ -64,6 +65,8 @@ function AppContent() {
         return <Orders />;
       case 'admin':
         return <Admin />;
+      case 'vendor':
+        return <Vendor />;
       default:
         return <Home onSelectProduct={(id) => { setSelectedProductId(id); setCurrentTab('product-detail'); }} />;
     }
@@ -71,12 +74,14 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} />
+      {currentTab !== 'admin' && currentTab !== 'vendor' && <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} />}
       
-      <main>{renderContent()}</main>
+      <main style={(currentTab === 'admin' || currentTab === 'vendor') ? { padding: 0, margin: 0, minHeight: '100vh', maxWidth: 'none', background: currentTab === 'vendor' ? '#f0fdf4' : '#f3f4f6' } : {}}>
+        {renderContent()}
+      </main>
 
-      <Footer />
-
+      {currentTab !== 'admin' && currentTab !== 'vendor' && <Footer />}
+      
       {toast && (
         <div className="toast-container">
           <div className={`toast ${toast.type}`}>

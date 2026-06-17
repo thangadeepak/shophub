@@ -176,3 +176,81 @@ export const sendOrderConfirmationEmail = async (order, user) => {
     console.error(`Failed to send order confirmation email: ${error.message}`);
   }
 };
+
+/**
+ * Sends a One-Time Password (OTP) email for authentication.
+ * @param {string} email - Recipient email
+ * @param {string} otp   - The generated OTP code
+ */
+export const sendOTPEmail = async (email, otp) => {
+  const html = `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your One-Time Password - ShopHub</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#0a0a0f;font-family:'Inter',Arial,sans-serif;color:#f8fafc;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0a0f;padding:40px 20px;">
+      <tr>
+        <td align="center">
+          <table width="500" cellpadding="0" cellspacing="0"
+            style="background:linear-gradient(145deg,#12121e,#1a1a2e);border-radius:16px;border:1px solid rgba(255,255,255,0.08);overflow:hidden;max-width:500px;width:100%;">
+            
+            <!-- Header -->
+            <tr>
+              <td style="padding:32px 40px;background:linear-gradient(135deg,#6366f1,#a855f7);text-align:center;">
+                <h1 style="margin:0;font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.03em;">ShopHub</h1>
+                <p style="margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Verification Code</p>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="padding:36px 40px;text-align:center;">
+                <p style="font-size:18px;font-weight:700;margin:0 0 16px;text-align:left;color:#fff;">Hello,</p>
+                <p style="color:#94a3b8;margin:0 0 28px;line-height:1.6;text-align:left;">
+                  Use the verification code below to complete your login or registration. This OTP is valid for 5 minutes.
+                </p>
+
+                <!-- OTP Code Display -->
+                <div style="background:rgba(99,102,241,0.1);border:1px dashed #6366f1;border-radius:12px;padding:20px;margin-bottom:28px;display:inline-block;letter-spacing:10px;font-size:32px;font-weight:800;color:#a78bfa;font-family:monospace;">
+                  ${otp}
+                </div>
+
+                <p style="color:#64748b;font-size:13px;line-height:1.6;margin:0;text-align:left;">
+                  If you didn't request this verification code, you can safely ignore this email.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:24px 40px;border-top:1px solid rgba(255,255,255,0.06);text-align:center;">
+                <p style="margin:0;color:#64748b;font-size:13px;">© ${new Date().getFullYear()} ShopHub. All rights reserved.</p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>
+  `;
+
+  const mailOptions = {
+    from: `"ShopHub 🛒" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: `🔑 Your Verification Code - ${otp}`,
+    html,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log(`Verification OTP email sent to ${email}`);
+  } catch (error) {
+    console.error(`Failed to send OTP email: ${error.message}`);
+  }
+};

@@ -19,18 +19,27 @@ const seedData = async () => {
     console.log('Database cleaned.');
 
     // Create Admin and Regular User
-    const users = await User.insertMany([
+    const users = await User.create([
       {
         name: 'Admin User',
         email: 'admin@shophub.com',
         password: 'adminpassword', // Will be hashed by mongoose pre-save
         isAdmin: true,
+        isVerified: true,
+      },
+      {
+        name: 'Vendor User',
+        email: 'vendor@shophub.com',
+        password: 'vendorpassword', // Will be hashed by mongoose pre-save
+        isVendor: true,
+        isVerified: true,
       },
       {
         name: 'John Doe',
         email: 'john@example.com',
         password: 'userpassword', // Will be hashed by mongoose pre-save
         isAdmin: false,
+        isVerified: true,
       },
     ]);
 

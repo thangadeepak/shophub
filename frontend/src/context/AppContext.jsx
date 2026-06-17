@@ -27,6 +27,7 @@ export const AppProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  const [currentTab, setCurrentTab] = useState('home');
 
   // Sync to localStorage
   useEffect(() => {
@@ -74,6 +75,10 @@ export const AppProvider = ({ children }) => {
       const data = await res.json();
       
       if (!res.ok) {
+        if (res.status === 401 && data.unverified) {
+          showToast(data.message, 'warning');
+          return { success: false, unverified: true };
+        }
         throw new Error(data.message || 'Login failed');
       }
 
@@ -82,9 +87,95 @@ export const AppProvider = ({ children }) => {
         name: data.name,
         email: data.email,
         isAdmin: data.isAdmin,
+        isVendor: data.isVendor,
       });
       setToken(data.token);
       showToast('Logged in successfully!');
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'error');
+      return { success: false };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loginWithGoogle = async (credential) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/users/google-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential }),
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.message || 'Google login failed');
+      }
+
+      setUser({
+        _id: data._id,
+        name: data.name,
+        email: data.email,
+        isAdmin: data.isAdmin,
+        isVendor: data.isVendor,
+      });
+      setToken(data.token);
+      showToast('Logged in with Google successfully!');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'error');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendOTP = async (email) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/users/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to send OTP');
+      }
+      showToast(data.message || 'OTP sent successfully!');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'error');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyOTP = async (email, otp) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/users/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'OTP verification failed');
+      }
+      setUser({
+        _id: data._id,
+        name: data.name,
+        email: data.email,
+        isAdmin: data.isAdmin,
+        isVendor: data.isVendor,
+      });
+      setToken(data.token);
+      showToast('Logged in successfully via OTP!');
       return true;
     } catch (err) {
       showToast(err.message, 'error');
@@ -109,18 +200,11 @@ export const AppProvider = ({ children }) => {
         throw new Error(data.message || 'Registration failed');
       }
 
-      setUser({
-        _id: data._id,
-        name: data.name,
-        email: data.email,
-        isAdmin: data.isAdmin,
-      });
-      setToken(data.token);
-      showToast('Registered successfully!');
-      return true;
+      showToast(data.message || 'Registration initiated! OTP sent.');
+      return { success: true, otpSent: true };
     } catch (err) {
       showToast(err.message, 'error');
-      return false;
+      return { success: false, otpSent: false };
     } finally {
       setLoading(false);
     }
@@ -473,6 +557,9 @@ export const AppProvider = ({ children }) => {
         toast,
         showToast,
         login,
+        loginWithGoogle,
+        sendOTP,
+        verifyOTP,
         register,
         logout,
         fetchProducts,
@@ -494,6 +581,8 @@ export const AppProvider = ({ children }) => {
         getUsersAdmin,
         toggleBlockUserAdmin,
         uploadImageAdmin,
+        currentTab,
+        setCurrentTab,
       }}
     >
       {children}

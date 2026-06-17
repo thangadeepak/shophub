@@ -1,12 +1,24 @@
 import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
-import { Heart, ShoppingCart } from 'lucide-react';
+import { Heart, ShoppingCart, CreditCard } from 'lucide-react';
 
 export default function ProductCard({ product, onSelect }) {
-  const { wishlist, toggleWishlist, addToCart } = useContext(AppContext);
+  const { wishlist, toggleWishlist, addToCart, setCurrentTab } = useContext(AppContext);
 
   const isInWishlist = wishlist.some((item) => item._id === product._id);
   const isOutOfStock = product.countInStock <= 0;
+
+  const handleAddToCart = (e) => {
+    e.stopPropagation();
+    addToCart(product);
+    setCurrentTab('cart');
+  };
+
+  const handleBuyNow = (e) => {
+    e.stopPropagation();
+    addToCart(product);
+    setCurrentTab('checkout');
+  };
 
   return (
     <div className="glass-card product-card">
@@ -41,16 +53,27 @@ export default function ProductCard({ product, onSelect }) {
         </h3>
         <p className="product-price">${product.price.toFixed(2)}</p>
 
-        <div className="product-card-footer">
+        <div className="product-card-footer" style={{ display: 'flex', gap: '0.4rem', width: '100%' }}>
           <button
-            className={`btn btn-primary btn-sm`}
-            style={{ flexGrow: 1 }}
+            className="btn btn-secondary btn-sm"
+            style={{ flex: 1, padding: '0.4rem 0.5rem', fontSize: '0.8rem' }}
             disabled={isOutOfStock}
-            onClick={() => addToCart(product)}
+            onClick={handleAddToCart}
           >
-            <ShoppingCart size={16} />
+            <ShoppingCart size={14} />
             {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
           </button>
+          
+          {!isOutOfStock && (
+            <button
+              className="btn btn-primary btn-sm"
+              style={{ flex: 1, padding: '0.4rem 0.5rem', fontSize: '0.8rem' }}
+              onClick={handleBuyNow}
+            >
+              <CreditCard size={14} />
+              Buy Now
+            </button>
+          )}
         </div>
       </div>
     </div>

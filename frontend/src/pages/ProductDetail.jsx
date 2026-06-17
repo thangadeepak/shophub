@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AppContext } from '../context/AppContext';
-import { ShoppingCart, Heart, ArrowLeft } from 'lucide-react';
+import { ShoppingCart, Heart, ArrowLeft, CreditCard } from 'lucide-react';
 
 export default function ProductDetail({ productId, onBack }) {
-  const { fetchProductById, addToCart, wishlist, toggleWishlist } = useContext(AppContext);
+  const { fetchProductById, addToCart, wishlist, toggleWishlist, setCurrentTab } = useContext(AppContext);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
@@ -86,15 +86,31 @@ export default function ProductDetail({ productId, onBack }) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <button
-              className="btn btn-primary"
+              className="btn btn-secondary"
               style={{ flexGrow: 1 }}
               disabled={isOutOfStock}
-              onClick={() => addToCart(product, qty)}
+              onClick={() => {
+                addToCart(product, qty);
+                setCurrentTab('cart');
+              }}
             >
               <ShoppingCart size={18} /> Add to Cart
             </button>
+
+            {!isOutOfStock && (
+              <button
+                className="btn btn-primary"
+                style={{ flexGrow: 1 }}
+                onClick={() => {
+                  addToCart(product, qty);
+                  setCurrentTab('checkout');
+                }}
+              >
+                <CreditCard size={18} /> Buy Now
+              </button>
+            )}
 
             <button
               className={`btn btn-secondary ${isInWishlist ? 'active' : ''}`}
@@ -102,6 +118,7 @@ export default function ProductDetail({ productId, onBack }) {
               style={{
                 borderColor: isInWishlist ? 'var(--danger)' : '',
                 color: isInWishlist ? 'var(--danger)' : '',
+                padding: '0.75rem 1rem',
               }}
               title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
             >

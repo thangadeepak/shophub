@@ -15,14 +15,24 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: true,
+      required: false,
     },
     isAdmin: {
       type: Boolean,
       required: true,
       default: false,
     },
+    isVendor: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
     isBlocked: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
+    isVerified: {
       type: Boolean,
       required: true,
       default: false,
@@ -46,8 +56,8 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 
 // Encrypt password using bcrypt before saving
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
-    next();
+  if (!this.password || !this.isModified('password')) {
+    return next();
   }
 
   const salt = await bcrypt.genSalt(10);

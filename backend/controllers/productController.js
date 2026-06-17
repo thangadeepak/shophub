@@ -63,7 +63,7 @@ export const getProductById = async (req, res) => {
 // @access  Private/Admin
 export const createProduct = async (req, res) => {
   try {
-    const { name, price, description, image, category, countInStock } = req.body;
+    const { name, price, description, image, category, countInStock, discountPrice, brand, sku, status } = req.body;
 
     const product = new Product({
       name,
@@ -72,6 +72,10 @@ export const createProduct = async (req, res) => {
       image,
       category,
       countInStock,
+      discountPrice,
+      brand,
+      sku,
+      status: status || 'Active',
       user: req.user._id,
     });
 
@@ -87,7 +91,7 @@ export const createProduct = async (req, res) => {
 // @access  Private/Admin
 export const updateProduct = async (req, res) => {
   try {
-    const { name, price, description, image, category, countInStock } = req.body;
+    const { name, price, description, image, category, countInStock, discountPrice, brand, sku, status } = req.body;
 
     const product = await Product.findById(req.params.id);
 
@@ -98,6 +102,10 @@ export const updateProduct = async (req, res) => {
       product.image = image || product.image;
       product.category = category || product.category;
       product.countInStock = countInStock !== undefined ? countInStock : product.countInStock;
+      product.discountPrice = discountPrice !== undefined ? discountPrice : product.discountPrice;
+      product.brand = brand !== undefined ? brand : product.brand;
+      product.sku = sku !== undefined ? sku : product.sku;
+      product.status = status || product.status;
 
       const updatedProduct = await product.save();
       res.json(updatedProduct);
